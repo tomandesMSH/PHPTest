@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Odeslat jméno</title>
+</head>
+<body>
+  <label for="jmeno">jmeno</label>
+  <input id="jmeno" name="jmeno" type="text" />
+  <button id="odeslat">Odeslat</button>
+  <p id="status"></p>
+
+  <script>
+    document.getElementById('odeslat').addEventListener('click', async function() {
+      const jmeno = document.getElementById('jmeno').value;
+      const status = document.getElementById('status');
+      status.textContent = 'Odesílám...';
+      try {
+        const resp = await fetch('/send', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ jmeno })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          status.textContent = 'E-mail odeslán.';
+        } else {
+          status.textContent = 'Chyba: ' + (data.error || 'neznámá chyba');
+        }
+      } catch (e) {
+        status.textContent = 'Chyba: ' + e.message;
+      }
+    });
+  </script>
+</body>
+</html>
